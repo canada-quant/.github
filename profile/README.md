@@ -13,16 +13,29 @@ We train, quantize, and deploy sovereign AI models on Canadian Blackwell silicon
 **Where we work**
 - Legal · Medical · Defence · Finance
 - Headquarters: Victoria, BC
-- Compute: NVIDIA DGX B300 at Equinix Vancouver · 2× DGX Spark (GB10, SM121) serving cluster
+- Compute: NVIDIA DGX B300 at Equinix KA1 (Kamloops, BC) · 2× DGX Spark (GB10, SM121) serving cluster
 
 **Upstream**
 - Contributors to vLLM, llm-compressor, compressed-tensors
 
-**Open artifacts** — [10 checkpoints on Hugging Face](https://huggingface.co/canada-quant), every one shipped with its recipe, eval methodology, and engineering log
+**Open artifacts** — [10 public checkpoints on Hugging Face](https://huggingface.co/canada-quant) (**112,500+ all-time downloads** as of 8 Dec 2026), every one shipped with its recipe, eval methodology, and engineering log · [100K+ milestone writeup](https://cql.ca/news/100k-downloads.html)
+
+**Benchmarks** — [CanLegal Bench](https://canlegalbench.com/) (`v0.8.3`, live public leaderboard): 14,547 primary-source Canadian legal records across 17 task types and 14 jurisdictions (30.8% in French, common law and civil law), five frontier models scored closed-book · [writeup](https://cql.ca/news/canlegal-bench-leaderboard.html)
 
 Partnerships · partnerships@cql.ca
 Press · press@cql.ca
 Web · [cql.ca](https://cql.ca)
+
+---
+
+## CanLegal Bench · Oct 2026
+
+Our public Canadian legal-reasoning benchmark and leaderboard at [**canlegalbench.com**](https://canlegalbench.com/) (`v0.8.3`, audit-remediated 6 Oct 2026).
+
+- **Scope:** **14,547 primary-source records** across **17 task types** (citation verification, lookup, holdings, resolution; statute & regulation QA, limitation periods, temporal reasoning; case outcomes, treatment, standard of review, doctrine shift, tribunal QA; issue spotting, multi-doc reasoning, jurisdiction routing; bijural common-law/civil-law equivalence) and **14 jurisdictions** (**30.8% in French**).
+- **Protocol:** Closed-book (no retrieval or web search), strict judge-scored accuracy with unweighted 17-task suite means and 95% confidence intervals. Five frontier models scored on the public leaderboard.
+
+Writeup: [cql.ca/news/canlegal-bench-leaderboard.html](https://cql.ca/news/canlegal-bench-leaderboard.html) · Leaderboard: [canlegalbench.com/#leaderboard](https://canlegalbench.com/#leaderboard).
 
 ---
 
@@ -34,7 +47,7 @@ Our **self-trained drafter**, not a quant: a [DFlash2](https://github.com/z-lab/
 
 **Measured** — ~1.84B parameters, block size 8 → K=7 speculative tokens, 9 hidden-state taps on the target. Same hardware, same protocol (500 held-out prompts, thinking ON, 8× B300): **3.676 mean acceptance at K=7 vs 3.632 for the incoai reference, and 3.697 vs 3.667 single-stream**. Both leads are outside the ±0.015 run-to-run noise; G is the first of our drafters to beat the reference on acceptance. Where it is still level or short: K=4 3.088 vs 3.136; 4,096-token traces 3.478 vs 3.473 (parity); raw c16 throughput 1,410 vs 1,425 tok/s. Lineage: [`-E`](https://huggingface.co/canada-quant/GLM-5.3-Flash-DFlash2-E) 3.561 (15 Sep) → [`-F`](https://huggingface.co/canada-quant/GLM-5.3-Flash-DFlash2-F) 3.626 (24 Sep, parity) → `-G` 3.676 (25 Sep). All three stay up with their records. G has been the drafter-of-record on our 2× DGX Spark stack since 25 Sep, and it is the latency drafter in the 8× H100 recipe below (181.2 tok/s single-stream, +34% vs TP=8 spec-off).
 
-**Memory and long context (corrected 4 Oct 2026)** — E, F and G have eight full-attention layers, so the drafter's cache grows with the whole context: about 3× the KV cache per token (366,749 tokens in an 8 GiB pool and 888,729 in 16 GiB, against 1,360,420 in 9 GiB with the reference drafter). We run G at 262K on 2× DGX Spark, up to 800K with a 16 GiB pool; 1M on Spark is validated with the reference drafter only. For long context or non-English text, use the model's built-in MTP head (k=3). A community user also found G 20–30% slower on non-English text and faster on English code. Our own same-pair Spark comparison has been running since 4 Oct.
+**Memory and long context (corrected 4 Oct 2026)** — E, F and G have eight full-attention layers, so the drafter's cache grows with the whole context: about 3× the KV cache per token (366,749 tokens in an 8 GiB pool and 888,729 in 16 GiB, against 1,360,420 in 9 GiB with the reference drafter). We run G at 262K on 2× DGX Spark, up to 800K with a 16 GiB pool; 1M on Spark is validated with the reference drafter only. For long context or non-English text, use the model's built-in MTP head (k=3). A community user also found G 20–30% slower on non-English text and faster on English code; serving notes and Spark recipes live in [`canada-quant/vllm-glm53-flash-sm121`](https://github.com/canada-quant/vllm-glm53-flash-sm121).
 
 Writeup: [cql.ca/news/glm-5-3-flash-h100-nvfp4-vision.html](https://cql.ca/news/glm-5-3-flash-h100-nvfp4-vision.html).
 
