@@ -18,13 +18,39 @@ We train, quantize, and deploy sovereign AI models on Canadian Blackwell silicon
 **Upstream**
 - Contributors to vLLM, llm-compressor, compressed-tensors
 
-**Open artifacts** — [10 public checkpoints on Hugging Face](https://huggingface.co/canada-quant) (**112,500+ all-time downloads** as of 8 Dec 2026), every one shipped with its recipe, eval methodology, and engineering log · [100K+ milestone writeup](https://cql.ca/news/100k-downloads.html)
+**Open artifacts** — [11 public checkpoints on Hugging Face](https://huggingface.co/canada-quant) (**112,500+ all-time downloads**), every one shipped with its recipe, eval methodology, and engineering log · [100K+ milestone writeup](https://cql.ca/news/100k-downloads.html)
 
 **Benchmarks** — [CanLegal Bench](https://canlegalbench.com/) (`v0.8.3`, live public leaderboard): 14,547 primary-source Canadian legal records across 17 task types and 14 jurisdictions (30.8% in French, common law and civil law), five frontier models scored closed-book · [writeup](https://cql.ca/news/canlegal-bench-leaderboard.html)
+
+**Sovereign API** — [api.cql.ca/v1](https://app.cql.ca/docs) (`Digby-Dart-1` at `$0.14/$0.70 CAD` · `DeepSeek-V4.1-Flash-1214` at `$0.49/$1.96 CAD` · `$20 CAD` welcome credit at [app.cql.ca/signup](https://app.cql.ca/signup)) · Dedicated Canadian clusters (up to 80% ACAF): [cql.ca/sovereign-compute.html](https://cql.ca/sovereign-compute.html)
 
 Partnerships · partnerships@cql.ca
 Press · press@cql.ca
 Web · [cql.ca](https://cql.ca)
+
+---
+
+## DeepSeek-V4.1-Flash-1214 · Calibrated NVFP4 + MXFP4-Engram · Dec 2026
+
+Our **zero-compromise, activation-calibrated NVFP4 + min-MSE MXFP4-Engram** build of [`deepseek-ai/DeepSeek-V4.1-Flash-1214`](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) (552B MoE / 763B total with Engram, 1M context, native vision, MIT) — **399.51 GiB (−75.7 GiB vs upstream)**, running out-of-the-box on **public mainline `vllm/vllm-openai:nightly` (`≥ 0.35.0rc1`)** with zero custom patches.
+
+→ [**canada-quant/DeepSeek-V4.1-Flash-1214-NVFP4**](https://huggingface.co/canada-quant/DeepSeek-V4.1-Flash-1214-NVFP4) · Live Canadian API: [**api.cql.ca/v1**](https://app.cql.ca/docs#deepseek-v41) (`$0.49 / $1.96 CAD` per 1M tokens)
+
+- **Real per-expert activation calibration:** 512-prompt diverse sweep (`76,641` tokens, `15,204 / 15,360` = `98.98%` active expert coverage) measuring both `w13_input_scale` and `w2_input_scale` per routed expert (avoiding the `~1,124×` scale error of uncalibrated `input_scale = 1.0` NVFP4 transcodes) + min-MSE MXFP4 Engram (`188.8 → 97.6 GiB`, cosine `0.9938`) + byte-identical DSpark MTP-3 drafter, vision tower, and FP8 attention.
+- **Blackwell (`4× B200` `TP=4`, native W4A4):** **`11,827.4 tok/s`** @ `c=64` (`+4.7%` vs upstream; `+8.3%` @ `c=4`), `−25.3%` lower `c=64` TTFT (`205.9 ms`), **`101.89 GiB/GPU`** weights (`−26.4 GiB/GPU`), **`7,519,417` GPU KV tokens (`4.76×` concurrency)**, `98.00%` GSM8K-300 (`+0.33 pp`), `96.95%` HumanEval-164. Also live-verified at `TP=2` on **`2× B200`** (`152.83 GiB/GPU`, `619K` KV tokens) and fits **`2× B300`** and **`4× RTX PRO 6000 96GB`** (`77.56 GiB/GPU` with Engram CPU offload).
+- **Hopper (`8× H100 80GB NVLink` `TP=8`, automatic `Humming` W4A16):** **`98.78%` HumanEval-164 (`162/164`, `+1.22 pp` vs upstream)**, **`97.67%` GSM8K-300** (exact parity), `2/2` parallel tool calling PASS, `247.6 tok/s` single-stream (`53.3 ms` TTFT), `2,712.9 tok/s` @ `c=64`, `53.96 GiB/GPU`, `1.63M` GPU KV tokens — cutting hourly hosting cost by **−60%**.
+
+---
+
+## Digby-Dart-1 & Canadian Sovereign API · Dec 2026
+
+Our flagship Canadian sovereign multimodal reasoning model (**37.26 GiB native FP8**, full **1,048,576-token (1M) context on a single 80–96 GB GPU**, Vision, Tool Calling, MTP-3) — live alongside `DeepSeek-V4.1-Flash-1214` on **`https://api.cql.ca/v1`** (`$20 CAD` welcome credit for new verified accounts).
+
+- **Verified 11-benchmark suite:** `98.78%` HumanEval (`162/164`), `92.68%` HumanEval+, `98.18%` GSM8K-Platinum, `92.33%` IFEval, `84.14%` MMLU-Pro (`85.24%` answered), `93.33%` AIME 2024 exact (`28/30`), `83.33%` GPQA-Diamond (`xhigh`), `0.00%` direct propaganda (`99.94%` across 1,606 prompts), and `90.67%` `CanadaNeutralEval` (`100%` geopolitics & EN/FR/ZH language accuracy).
+- **API Pricing (CAD):** `Digby-Dart-1` **`$0.14 / $0.70 CAD`** per 1M in/out · `DeepSeek-V4.1-Flash-1214` **`$0.49 / $1.96 CAD`** per 1M in/out · Sovereign web search (`$0.011 CAD`) & markdown fetch (`$0.007 CAD`).
+- **Dedicated Canadian Compute:** Up to **80% federal ACAF reimbursement** on single-tenant Canadian GPU clusters in British Columbia ([cql.ca/sovereign-compute.html](https://cql.ca/sovereign-compute.html)).
+
+Docs & signup: [app.cql.ca/docs](https://app.cql.ca/docs) · [app.cql.ca/signup](https://app.cql.ca/signup) · Writeup: [cql.ca/news/digby-dart-1-preview.html](https://cql.ca/news/digby-dart-1-preview.html).
 
 ---
 
